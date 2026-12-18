@@ -106,6 +106,111 @@
     .panel { display: none; }
     .panel.active { display: block; }
 
+    /* Regime & Crash Score Hero Panel */
+    .regime-hero {
+      background: linear-gradient(135deg, rgba(18,24,38,1) 0%, rgba(24,32,50,1) 100%);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      margin-bottom: 22px;
+      display: grid;
+      grid-template-columns: minmax(260px, 340px) 1fr;
+      gap: 22px;
+      align-items: center;
+    }
+    @media (max-width: 900px) {
+      .regime-hero { grid-template-columns: 1fr; }
+    }
+    .score-box {
+      background: rgba(11,15,23,0.6);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      text-align: center;
+    }
+    .score-label {
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .score-value {
+      font-size: 3rem;
+      font-weight: 800;
+      color: var(--amber);
+      line-height: 1.05;
+    }
+    .score-value span { font-size: 1.1rem; color: var(--muted); font-weight: 500; }
+    .score-bar {
+      height: 10px;
+      background: var(--surface-2);
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 12px 0 8px;
+    }
+    .score-fill {
+      height: 100%;
+      width: 58%;
+      background: linear-gradient(90deg, var(--green) 0%, var(--amber) 65%, var(--red) 100%);
+      border-radius: 999px;
+    }
+    .score-verdict {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--amber);
+    }
+
+    .regime-details h2 { font-size: 1.05rem; margin-bottom: 8px; color: var(--text); }
+    .regime-details p { font-size: 0.86rem; color: var(--muted); margin-bottom: 12px; }
+    .dimension-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 10px;
+    }
+    .dim-card {
+      background: rgba(11,15,23,0.45);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+    .dim-card .d-title { font-size: 0.75rem; color: var(--muted); text-transform: uppercase; }
+    .dim-card .d-val { font-size: 1.15rem; font-weight: 700; margin: 2px 0; }
+    .dim-card .d-note { font-size: 0.76rem; color: var(--muted); }
+
+    /* Allocation Cards */
+    .alloc-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+    .alloc-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+    }
+    .alloc-card .a-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 6px;
+    }
+    .alloc-card .a-title { font-size: 0.85rem; font-weight: 600; color: var(--text); }
+    .alloc-card .a-pct { font-size: 0.95rem; font-weight: 700; color: var(--accent); }
+    .alloc-card p { font-size: 0.8rem; color: var(--muted); }
+
+    .section-title {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--text);
+      margin: 4px 0 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
     .grid-cards {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
@@ -232,7 +337,7 @@
     <header>
       <div class="brand">
         <h1>Crash Flow &amp; Bear Market Intelligence</h1>
-        <p>2000–2026 Historical Drawdown Scorecard • Institutional Flow Radar • Put-Setup Scanner</p>
+        <p>2000–2026 Historical Drawdown Scorecard • Institutional Flow Radar • Put-Setup Scanner • Safe Havens</p>
       </div>
       <div class="header-actions">
         <span id="syncStatus" class="status-pill">Ready to sync</span>
@@ -243,14 +348,74 @@
     <div id="corsBanner" class="banner"></div>
 
     <div class="tabs">
-      <button class="tab-btn active" data-tab="flow">1. Flow Radar</button>
+      <button class="tab-btn active" data-tab="flow">1. Flow Radar &amp; Regime</button>
       <button class="tab-btn" data-tab="scorecard">2. Crash Scorecard</button>
       <button class="tab-btn" data-tab="events">3. Event Registry</button>
       <button class="tab-btn" data-tab="scanner">4. Overbought Put Scanner</button>
+      <button class="tab-btn" data-tab="safehavens">5. Safe Haven Stocks</button>
     </div>
 
-    <!-- TAB 1: FLOW RADAR -->
+    <!-- TAB 1: FLOW RADAR & REGIME -->
     <section id="tab-flow" class="panel active">
+      <div class="regime-hero">
+        <div class="score-box">
+          <div class="score-label">Composite Crash Possibility Score</div>
+          <div class="score-value">58 <span>/ 100</span></div>
+          <div class="score-bar"><div class="score-fill"></div></div>
+          <div class="score-verdict">Elevated Caution • High Volatility Risk</div>
+        </div>
+        <div class="regime-details">
+          <h2>Current Market Situation (December 2026)</h2>
+          <p>
+            Markets are navigating a <strong>late-cycle, high-valuation, sticky-rate tension</strong>.
+            The S&amp;P 500 Shiller CAPE stands near <strong>37.3×</strong> (with TTM P/E around 24.1×), leaving limited margin of safety against earnings disappointment.
+            While November 2026 volatility split classic safe havens (U.S. Treasuries held up while gold experienced margin-call selling), both inflation/rate shocks and growth-scare risks remain active.
+          </p>
+          <div class="dimension-grid">
+            <div class="dim-card">
+              <div class="d-title">Valuation &amp; Crowding</div>
+              <div class="d-val" style="color:var(--red);">82 / 100</div>
+              <div class="d-note">Elevated CAPE &amp; equity positioning</div>
+            </div>
+            <div class="dim-card">
+              <div class="d-title">Rate / Inflation Risk</div>
+              <div class="d-val" style="color:var(--amber);">64 / 100</div>
+              <div class="d-note">Sticky energy &amp; policy constraints</div>
+            </div>
+            <div class="dim-card">
+              <div class="d-title">Growth / Credit Risk</div>
+              <div class="d-val" style="color:var(--green);">46 / 100</div>
+              <div class="d-note">Localized stress, no systemic freeze</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-title">Recommended Allocation Playbook (Defensive Barbell)</div>
+      <div class="alloc-grid">
+        <div class="alloc-card">
+          <div class="a-head"><span class="a-title">Cash &amp; Short-Term Bills</span><span class="a-pct">25–30%</span></div>
+          <p>Dry powder in EUR/USD money-market funds or short-dated T-bills to buy forced liquidations without margin pressure.</p>
+        </div>
+        <div class="alloc-card">
+          <div class="a-head"><span class="a-title">Quality Defensive Equities</span><span class="a-pct">25–30%</span></div>
+          <p>Rotate incremental capital toward Dividend Kings, healthcare, utilities, and staples (see Tab 5).</p>
+        </div>
+        <div class="alloc-card">
+          <div class="a-head"><span class="a-title">Real Assets &amp; Inflation Hedge</span><span class="a-pct">20–25%</span></div>
+          <p>Gold, energy/infrastructure, and inflation-linked bonds to buffer 2022-style rate or oil shocks.</p>
+        </div>
+        <div class="alloc-card">
+          <div class="a-head"><span class="a-title">Convex Crash Sleeve</span><span class="a-pct">10–15%</span></div>
+          <p>Capped risk budget favoring 60–120 DTE bear put spreads on extended breakdowns when IV is elevated.</p>
+        </div>
+        <div class="alloc-card">
+          <div class="a-head"><span class="a-title">Long-Duration Treasuries</span><span class="a-pct">0–10%</span></div>
+          <p>Scale up selectively if growth/credit cracks overtake inflation and credit spreads widen decisively.</p>
+        </div>
+      </div>
+
+      <div class="section-title">Live Institutional Flow Radar (Google Sheets)</div>
       <div id="flowCards" class="grid-cards"></div>
       <div class="table-wrap">
         <table id="flowTable"></table>
@@ -310,8 +475,40 @@
       </div>
     </section>
 
+    <!-- TAB 5: SAFE HAVEN STOCKS -->
+    <section id="tab-safehavens" class="panel">
+      <div class="checklist">
+        <div class="checklist-item">
+          <h4>Low-Beta &amp; Fortress Balance Sheets</h4>
+          <p>Focus on Dividend Kings/Aristocrats and inelastic demand sectors (healthcare, consumer staples, regulated utilities) that limit maximum drawdowns.</p>
+        </div>
+        <div class="checklist-item">
+          <h4>Regime Caveat (2026 Lesson)</h4>
+          <p>In rate/inflation shocks, pure bond-proxies can dip briefly with yields—diversify across staples, healthcare, utilities, and short-duration Treasury ETFs.</p>
+        </div>
+        <div class="checklist-item">
+          <h4>Role in Your Portfolio</h4>
+          <p>Pair these defensive anchors with your higher-beta AI/semiconductor book to dampen volatility while preserving long-term compounding.</p>
+        </div>
+      </div>
+
+      <div class="controls">
+        <input type="text" id="havenSearch" placeholder="Search ticker, sector, or note..." />
+        <select id="havenSector">
+          <option value="ALL">All Defensive Sectors</option>
+          <option value="Healthcare">Healthcare</option>
+          <option value="Consumer Staples">Consumer Staples</option>
+          <option value="Utilities">Utilities</option>
+          <option value="Safe Haven ETF">Safe Haven ETFs</option>
+        </select>
+      </div>
+      <div class="table-wrap">
+        <table id="havenTable"></table>
+      </div>
+    </section>
+
     <footer>
-      <span>Data Source: Published Google Sheets CSV Feeds (Event_Registry, Crash_Scorecard, Flow_Ratios, Overbought_Scanner)</span>
+      <span>Data Source: Published Google Sheets CSV Feeds + Dec 2026 Defensive Watchlist • Not financial advice</span>
       <span id="lastUpdated">Last synced: —</span>
     </footer>
   </div>
@@ -323,6 +520,19 @@
       flow: "https://docs.google.com/spreadsheets/d/e/2PACX-1vTF-fE9h8crQuRRusHT9uxxl0Cez0JCzADg2g5KyObZINyepHLKHUZY3VmquCjpqGrfHSNM8JUOMgXP/pub?gid=3&single=true&output=csv",
       scanner: "https://docs.google.com/spreadsheets/d/e/2PACX-1vTF-fE9h8crQuRRusHT9uxxl0Cez0JCzADg2g5KyObZINyepHLKHUZY3VmquCjpqGrfHSNM8JUOMgXP/pub?gid=4&single=true&output=csv"
     };
+
+    const SAFE_HAVENS = [
+      { ticker: "JNJ", name: "Johnson & Johnson", sector: "Healthcare", beta: "0.34", yield: "~2.3%", note: "Dividend King (63+ yrs raises); inelastic healthcare demand and fortress balance sheet." },
+      { ticker: "KO", name: "The Coca-Cola Company", sector: "Consumer Staples", beta: "0.58", yield: "~2.7%", note: "Global pricing power, resilient cash flow, and steady dividend growth across recessions." },
+      { ticker: "WMT", name: "Walmart Inc.", sector: "Consumer Staples", beta: "0.50", yield: "~0.8%", note: "Trade-down beneficiary during consumer slowdowns with massive scale advantages." },
+      { ticker: "SO", name: "The Southern Company", sector: "Utilities", beta: "Low", yield: "3.0–3.4%", note: "Regulated utility; lowest volatility profile in utility sleeve, paid through 2008/2020/2022." },
+      { ticker: "DUK", name: "Duke Energy", sector: "Utilities", beta: "Low", yield: "3.0–3.4%", note: "Regulated electric/gas utility with predictable income and low historical drawdown beta." },
+      { ticker: "XEL", name: "Xcel Energy", sector: "Utilities", beta: "Low", yield: "3.0–3.4%", note: "Conservative payout load (~58–65% guided earnings) with regulated utility stability." },
+      { ticker: "AEP", name: "American Electric Power", sector: "Utilities", beta: "Low", yield: "3.0–3.4%", note: "Consistent dividend payer through major bear markets with steady grid investment." },
+      { ticker: "NEE", name: "NextEra Energy", sector: "Utilities", beta: "Moderate-Low", yield: "3.0–3.4%", note: "Faster growth profile among defensive utilities; kept raising payouts across 2020–2022." },
+      { ticker: "GLD", name: "SPDR Gold Shares", sector: "Safe Haven ETF", beta: "0.12", yield: "0.0%", note: "Uncorrelated to corporate earnings; watch for short-term margin-call dips in liquidity squeezes." },
+      { ticker: "TLT", name: "iShares 20+ Yr Treasury Bond", sector: "Safe Haven ETF", beta: "-0.10", yield: "~4.2%", note: "Best in deflationary/growth crashes when Fed cuts rates; vulnerable if inflation spikes." }
+    ];
 
     const state = { events: [], scorecard: [], flow: [], scanner: [] };
 
@@ -353,7 +563,6 @@
       return rows;
     }
 
-    // Locate the real table header row (e.g. "Ticker" or "Event") rather than a banner row
     function extractTable(rows, expectedHeaderTokens = []) {
       let headerIdx = 0;
       if (expectedHeaderTokens.length) {
@@ -379,7 +588,6 @@
       if (joined.includes("institutional put-entry checklist")) return true;
       if (joined.includes("overbought & put-setup scanner")) return true;
       if (joined.startsWith("1. exhaustion") || joined.startsWith("3. ivr check")) return true;
-      // Merged banner rows in CSV exports often have 1 long cell followed by blanks
       if (nonEmpty.length === 1 && nonEmpty[0].length > 35) return true;
       return false;
     }
@@ -490,6 +698,29 @@
       }, { wrapHeaders: ["notes", "setup rules", "strategy"] });
     }
 
+    function renderSafeHavens() {
+      const q = document.getElementById("havenSearch").value.toLowerCase();
+      const sector = document.getElementById("havenSector").value;
+      const filtered = SAFE_HAVENS.filter(h => {
+        const matchQ = !q || [h.ticker, h.name, h.sector, h.note].join(" ").toLowerCase().includes(q);
+        const matchS = sector === "ALL" || h.sector === sector;
+        return matchQ && matchS;
+      });
+
+      const tableEl = document.getElementById("havenTable");
+      const thead = `<thead><tr><th>Ticker</th><th>Company / Fund</th><th>Sector</th><th>Beta / Profile</th><th>Div. Yield</th><th class="wrap-col">Why It Acts as a Safe Haven</th></tr></thead>`;
+      const tbody = `<tbody>${filtered.map(h => `
+        <tr>
+          <td><strong>${h.ticker}</strong></td>
+          <td>${h.name}</td>
+          <td><span class="badge ${h.sector === "Safe Haven ETF" ? "amber" : "green"}">${h.sector}</span></td>
+          <td>${h.beta}</td>
+          <td>${h.yield}</td>
+          <td class="wrap-col">${h.note}</td>
+        </tr>`).join("")}</tbody>`;
+      tableEl.innerHTML = thead + tbody;
+    }
+
     function renderCleanTable(tableEl, headers, rows, banners, formatter, opts = {}) {
       const activeCols = getActiveCols(headers, rows);
       if (!activeCols.length || !rows.length) {
@@ -566,7 +797,10 @@
     document.getElementById("regimeFilter").addEventListener("change", renderScorecard);
     document.getElementById("scannerSearch").addEventListener("input", renderScanner);
     document.getElementById("scannerStatus").addEventListener("change", renderScanner);
+    document.getElementById("havenSearch").addEventListener("input", renderSafeHavens);
+    document.getElementById("havenSector").addEventListener("change", renderSafeHavens);
 
+    renderSafeHavens();
     loadAllFeeds();
   </script>
 </body>
