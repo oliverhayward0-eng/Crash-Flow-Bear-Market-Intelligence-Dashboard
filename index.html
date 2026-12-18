@@ -30,7 +30,7 @@
       padding: 20px;
     }
 
-    .container { max-width: 1440px; margin: 0 auto; }
+    .container { max-width: 1520px; margin: 0 auto; }
 
     header {
       display: flex;
@@ -151,7 +151,7 @@
     table {
       width: 100%;
       border-collapse: collapse;
-      font-size: 0.84rem;
+      font-size: 0.83rem;
       min-width: 0;
       table-layout: auto;
     }
@@ -159,15 +159,20 @@
       padding: 9px 10px;
       text-align: left;
       border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+      vertical-align: middle;
+    }
+    td.wrap-col, th.wrap-col {
       white-space: normal;
-      word-break: break-word;
-      vertical-align: top;
+      min-width: 220px;
+      max-width: 340px;
+      line-height: 1.38;
     }
     th {
       background: var(--surface-2);
       color: var(--muted);
       font-weight: 600;
-      font-size: 0.76rem;
+      font-size: 0.75rem;
       text-transform: uppercase;
       letter-spacing: 0.03em;
       position: sticky;
@@ -354,15 +359,20 @@
       return { headers, dataRows };
     }
 
+    function isChecklistOrBannerRow(row) {
+      const joined = row.join(" ").toLowerCase().trim();
+      if (!joined) return true;
+      if (joined.includes("institutional put-entry checklist")) return true;
+      if (joined.includes("overbought & put-setup scanner")) return true;
+      if (/^1\.\s*exhaustion[:\s]/i.test(joined) || joined.includes("1. exhaustion:")) return true;
+      if (/^3\.\s*ivr\s*check/i.test(joined) || joined.includes("3. ivr check")) return true;
+      const nonEmpty = row.filter(Boolean);
+      if (nonEmpty.length === 1 && nonEmpty[0].length > 36) return true;
+      return false;
+    }
+
     function filterBannerRows(rows) {
-      return rows.filter(r => {
-        const nonEmpty = r.filter(Boolean);
-        if (nonEmpty.length === 1 && nonEmpty[0].length > 36) return false;
-        const joined = r.join(" ").toLowerCase();
-        if (joined.includes("institutional put-entry checklist")) return false;
-        if (joined.includes("overbought & put-setup scanner")) return false;
-        return true;
-      });
+      return rows.filter(r => !isChecklistOrBannerRow(r));
     }
 
     function getActiveCols(headers, rows) {
@@ -371,7 +381,10 @@
       for (let idx = 0; idx < maxLen; idx++) {
         const h = (headers[idx] || "").trim();
         const hasData = rows.some(r => (r[idx] || "").trim() !== "");
-        if (h || hasData) cols.push({ h: h || "—", idx });
+        const isFillerDash = h === "—" && rows.every(r => ["", "—", "-"].includes((r[idx] || "").trim()));
+        if ((h || hasData) && !isFillerDash) {
+          cols.push({ h: h || "—", idx });
+        }
       }
       return cols;
     }
@@ -423,12 +436,12 @@
         return true;
       });
 
-      renderCleanTable(document.getElementById("scorecardTable"), headers, cleanRows, (cell, i) => {
+      renderCleanTable(document.getElementById("scorecardTable"), headers, cleanRows, (cell, i, h) => {
         if (i === 0) return `<strong>${cell}</strong>`;
         if (String(cell).includes("%")) return `<span ${colorForPercent(cell)}>${cell}</span>`;
         if (/N\/A/i.test(cell)) return `<span class="badge neutral">${cell}</span>`;
         return cell;
-      });
+      }, { compactFirstCols: 3 });
     }
 
     function renderEvents() {
@@ -453,24 +466,35 @@
         return matchQ && matchS;
       });
 
-      renderCleanTable(document.getElementById("scannerTable"), headers, cleanRows, (cell) => {
+      renderCleanTable(document.getElementById("scannerTable"), headers, cleanRows, (cell, i, h) => {
         if (/^extended$/i.test(cell)) return `<span class="badge amber">${cell}</span>`;
         if (/^breakdown$/i.test(cell)) return `<span class="badge red">${cell}</span>`;
         if (/^watch$/i.test(cell)) return `<span class="badge green">${cell}</span>`;
+        if (i === 0) return `<strong>${cell}</strong>`;
         return cell;
-      });
+      }, { wrapHeaders: ["notes", "setup rules", "strategy"] });
     }
 
-    function renderCleanTable(tableEl, headers, rows, formatter) {
+    function renderCleanTable(tableEl, headers, rows, formatter, opts = {}) {
       const activeCols = getActiveCols(headers, rows);
       if (!activeCols.length || !rows.length) {
         tableEl.innerHTML = `<tr><td style="color:var(--muted);">No data loaded yet.</td></tr>`;
         return;
       }
-      const thead = `<thead><tr>${activeCols.map(c => `<th>${c.h}</th>`).join("")}</tr></thead>`;
+      const wrapHeaders = (opts.wrapHeaders || []).map(s => s.toLowerCase());
+      const thead = `<thead><tr>${activeCols.map((c, pos) => {
+        const hLower = c.h.toLowerCase();
+        const isWrap = wrapHeaders.some(w => hLower.includes(w));
+        const style = pos < (opts.compactFirstCols || 0) ? 'style="min-width:110px;"' : '';
+        return `<th class="${isWrap ? "wrap-col" : ""}" ${style}>${c.h}</th>`;
+      }).join("")}</tr></thead>`;
+
       const tbody = `<tbody>${rows.map(r => `<tr>${activeCols.map((c, pos) => {
         const val = r[c.idx] ?? "";
-        return `<td>${formatter ? formatter(val, pos, c.h) : val}</td>`;
+        const hLower = c.h.toLowerCase();
+        const isWrap = wrapHeaders.some(w => hLower.includes(w));
+        const style = pos < (opts.compactFirstCols || 0) ? 'style="min-width:110px;"' : '';
+        return `<td class="${isWrap ? "wrap-col" : ""}" ${style}>${formatter ? formatter(val, pos, c.h) : val}</td>`;
       }).join("")}</tr>`).join("")}</tbody>`;
       tableEl.innerHTML = thead + tbody;
     }
