@@ -30,7 +30,7 @@
       padding: 20px;
     }
 
-    .container { max-width: 1520px; margin: 0 auto; }
+    .container { max-width: 1560px; margin: 0 auto; }
 
     header {
       display: flex;
@@ -164,8 +164,8 @@
     }
     td.wrap-col, th.wrap-col {
       white-space: normal;
-      min-width: 220px;
-      max-width: 340px;
+      min-width: 240px;
+      max-width: 380px;
       line-height: 1.38;
     }
     th {
@@ -178,8 +178,15 @@
       position: sticky;
       top: 0;
     }
+    tr.banner-row td {
+      background: rgba(56, 189, 248, 0.06);
+      color: var(--muted);
+      font-size: 0.8rem;
+      white-space: normal;
+      padding: 10px 12px;
+    }
     tr:last-child td { border-bottom: none; }
-    tr:hover td { background: rgba(255,255,255,0.02); }
+    tr:hover:not(.banner-row) td { background: rgba(255,255,255,0.02); }
 
     .badge {
       display: inline-block;
@@ -346,33 +353,35 @@
       return rows;
     }
 
-    function extractTable(rows, expectedKeywords = []) {
+    // Locate the real table header row (e.g. "Ticker" or "Event") rather than a banner row
+    function extractTable(rows, expectedHeaderTokens = []) {
       let headerIdx = 0;
-      if (expectedKeywords.length) {
-        const found = rows.findIndex(r =>
-          expectedKeywords.some(k => r.join(" ").toLowerCase().includes(k.toLowerCase()))
-        );
+      if (expectedHeaderTokens.length) {
+        const found = rows.findIndex(r => {
+          const firstTwo = (r[0] || "" + " " + (r[1] || "")).toLowerCase();
+          const allLower = r.map(c => c.toLowerCase());
+          return expectedHeaderTokens.some(tok =>
+            allLower.includes(tok.toLowerCase()) || firstTwo.includes(tok.toLowerCase())
+          );
+        });
         if (found !== -1) headerIdx = found;
       }
+      const preambleRows = rows.slice(0, headerIdx);
       const headers = rows[headerIdx] || [];
       const dataRows = rows.slice(headerIdx + 1);
-      return { headers, dataRows };
+      return { preambleRows, headers, dataRows };
     }
 
-    function isChecklistOrBannerRow(row) {
-      const joined = row.join(" ").toLowerCase().trim();
-      if (!joined) return true;
+    function isBannerRow(row) {
+      const nonEmpty = row.map(c => c.trim()).filter(Boolean);
+      if (!nonEmpty.length) return true;
+      const joined = nonEmpty.join(" ").toLowerCase();
       if (joined.includes("institutional put-entry checklist")) return true;
       if (joined.includes("overbought & put-setup scanner")) return true;
-      if (/^1\.\s*exhaustion[:\s]/i.test(joined) || joined.includes("1. exhaustion:")) return true;
-      if (/^3\.\s*ivr\s*check/i.test(joined) || joined.includes("3. ivr check")) return true;
-      const nonEmpty = row.filter(Boolean);
-      if (nonEmpty.length === 1 && nonEmpty[0].length > 36) return true;
+      if (joined.startsWith("1. exhaustion") || joined.startsWith("3. ivr check")) return true;
+      // Merged banner rows in CSV exports often have 1 long cell followed by blanks
+      if (nonEmpty.length === 1 && nonEmpty[0].length > 35) return true;
       return false;
-    }
-
-    function filterBannerRows(rows) {
-      return rows.filter(r => !isChecklistOrBannerRow(r));
     }
 
     function getActiveCols(headers, rows) {
@@ -380,10 +389,12 @@
       const cols = [];
       for (let idx = 0; idx < maxLen; idx++) {
         const h = (headers[idx] || "").trim();
-        const hasData = rows.some(r => (r[idx] || "").trim() !== "");
-        const isFillerDash = h === "—" && rows.every(r => ["", "—", "-"].includes((r[idx] || "").trim()));
-        if ((h || hasData) && !isFillerDash) {
-          cols.push({ h: h || "—", idx });
+        const hasData = rows.some(r => {
+          const v = (r[idx] || "").trim();
+          return v !== "" && v !== "—" && v !== "-";
+        });
+        if (h || hasData) {
+          cols.push({ h: h || `Col ${idx + 1}`, idx });
         }
       }
       return cols;
@@ -398,8 +409,8 @@
     }
 
     function renderFlow() {
-      const { headers, dataRows } = extractTable(state.flow, ["Ratio", "Signal", "Latest"]);
-      const cleanRows = filterBannerRows(dataRows);
+      const { headers, dataRows } = extractTable(state.flow, ["Ratio", "Signal"]);
+      const cleanRows = dataRows.filter(r => !isBannerRow(r));
       const cardsEl = document.getElementById("flowCards");
       const tableEl = document.getElementById("flowTable");
       cardsEl.innerHTML = "";
@@ -419,16 +430,16 @@
           </div>`;
       });
 
-      renderCleanTable(tableEl, headers, cleanRows, (cell) => {
+      renderCleanTable(tableEl, headers, cleanRows, [], (cell) => {
         if (String(cell).includes("%")) return `<span ${colorForPercent(cell)}>${cell}</span>`;
         return cell;
       });
     }
 
     function renderScorecard() {
-      const { headers, dataRows } = extractTable(state.scorecard, ["Event", "SPY", "QQQ"]);
+      const { headers, dataRows } = extractTable(state.scorecard, ["Event", "SPY"]);
       const filter = document.getElementById("regimeFilter").value;
-      const cleanRows = filterBannerRows(dataRows).filter(r => {
+      const cleanRows = dataRows.filter(r => !isBannerRow(r)).filter(r => {
         if (filter === "ALL") return true;
         const text = r.join(" ").toLowerCase();
         if (filter === "INFLATION") return text.includes("2022") || text.includes("inflation") || text.includes("rate");
@@ -436,7 +447,7 @@
         return true;
       });
 
-      renderCleanTable(document.getElementById("scorecardTable"), headers, cleanRows, (cell, i, h) => {
+      renderCleanTable(document.getElementById("scorecardTable"), headers, cleanRows, [], (cell, i) => {
         if (i === 0) return `<strong>${cell}</strong>`;
         if (String(cell).includes("%")) return `<span ${colorForPercent(cell)}>${cell}</span>`;
         if (/N\/A/i.test(cell)) return `<span class="badge neutral">${cell}</span>`;
@@ -445,9 +456,9 @@
     }
 
     function renderEvents() {
-      const { headers, dataRows } = extractTable(state.events, ["Event", "Peak", "Trough"]);
-      const cleanRows = filterBannerRows(dataRows);
-      renderCleanTable(document.getElementById("eventsTable"), headers, cleanRows, (cell, i) => {
+      const { headers, dataRows } = extractTable(state.events, ["Event", "Peak"]);
+      const cleanRows = dataRows.filter(r => !isBannerRow(r));
+      renderCleanTable(document.getElementById("eventsTable"), headers, cleanRows, [], (cell, i) => {
         if (i === 0) return `<strong>${cell}</strong>`;
         if (String(cell).includes("%")) return `<span ${colorForPercent(cell)}>${cell}</span>`;
         return cell;
@@ -455,18 +466,22 @@
     }
 
     function renderScanner() {
-      const { headers, dataRows } = extractTable(state.scanner, ["Ticker", "Exchange", "52W"]);
+      const { preambleRows, headers, dataRows } = extractTable(state.scanner, ["Ticker"]);
       const q = document.getElementById("scannerSearch").value.toLowerCase();
       const status = document.getElementById("scannerStatus").value;
 
-      const cleanRows = filterBannerRows(dataRows).filter(r => {
+      const banners = [...preambleRows, ...dataRows.filter(isBannerRow)]
+        .map(r => r.map(c => c.trim()).filter(Boolean).join(" "))
+        .filter(Boolean);
+
+      const cleanRows = dataRows.filter(r => !isBannerRow(r)).filter(r => {
         const line = r.join(" ").toLowerCase();
         const matchQ = !q || line.includes(q);
         const matchS = status === "ALL" || line.includes(status.toLowerCase());
         return matchQ && matchS;
       });
 
-      renderCleanTable(document.getElementById("scannerTable"), headers, cleanRows, (cell, i, h) => {
+      renderCleanTable(document.getElementById("scannerTable"), headers, cleanRows, banners, (cell, i) => {
         if (/^extended$/i.test(cell)) return `<span class="badge amber">${cell}</span>`;
         if (/^breakdown$/i.test(cell)) return `<span class="badge red">${cell}</span>`;
         if (/^watch$/i.test(cell)) return `<span class="badge green">${cell}</span>`;
@@ -475,14 +490,20 @@
       }, { wrapHeaders: ["notes", "setup rules", "strategy"] });
     }
 
-    function renderCleanTable(tableEl, headers, rows, formatter, opts = {}) {
+    function renderCleanTable(tableEl, headers, rows, banners, formatter, opts = {}) {
       const activeCols = getActiveCols(headers, rows);
       if (!activeCols.length || !rows.length) {
         tableEl.innerHTML = `<tr><td style="color:var(--muted);">No data loaded yet.</td></tr>`;
         return;
       }
+      const colSpan = activeCols.length;
       const wrapHeaders = (opts.wrapHeaders || []).map(s => s.toLowerCase());
-      const thead = `<thead><tr>${activeCols.map((c, pos) => {
+
+      const bannerHtml = (banners || []).map(txt =>
+        `<tr class="banner-row"><td colspan="${colSpan}">${txt}</td></tr>`
+      ).join("");
+
+      const thead = `<thead>${bannerHtml}<tr>${activeCols.map((c, pos) => {
         const hLower = c.h.toLowerCase();
         const isWrap = wrapHeaders.some(w => hLower.includes(w));
         const style = pos < (opts.compactFirstCols || 0) ? 'style="min-width:110px;"' : '';
