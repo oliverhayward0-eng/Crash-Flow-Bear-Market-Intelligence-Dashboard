@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Crash Flow & Bear Market Intelligence (2000–2026)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            slate: {
+              850: '#151e2e',
+              925: '#0b1120',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
+    body { font-family: 'Inter', sans-serif; }
+    .mono { font-family: 'JetBrains Mono', monospace; }
+    .tab-active {
+      background-color: rgba(56, 189, 248, 0.14);
+      color: #38bdf8;
+      border-color: rgba(56, 189, 248, 0.45);
+    }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen antialiased selection:bg-sky-500/30">
+
+  <!-- Header -->
+  <header class="border-b border-slate-800/80 bg-slate-925/80 backdrop-blur sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div>
+        <div class="flex items-center gap-2.5">
+          <span class="inline-flex h-2.5 w-2.5 rounded-full bg-emerald-400 shadow-[0_0_10px_rgba(52,211,153,0.7)]" id="status-dot"></span>
+          <h1 class="text-lg sm:text-xl font-semibold tracking-tight text-white">
+            Crash Flow &amp; Bear Market Intelligence
+          </h1>
+          <span class="text-xs mono px-2 py-0.5 rounded bg-slate-800 text-sky-300 border border-slate-700">2000–2026</span>
+        </div>
+        <p class="text-xs text-slate-400 mt-1" id="last-updated">
+          Syncing live Google Sheets CSV endpoints…
+        </p>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button id="refresh-btn" onclick="loadAllData()" class="inline-flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 transition">
+          <svg class="w-3.5 h-3.5" id="refresh-icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+          </svg>
+          Refresh Data
+        </button>
+      </div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 pb-3 flex flex-wrap gap-2">
+      <button onclick="switchTab('overview')" data-tab="overview" class="tab-btn tab-active text-xs font-medium px-3 py-1.5 rounded-lg border border-transparent transition">
+        Overview &amp; Regimes
+      </button>
+      <button onclick="switchTab('scorecard')" data-tab="scorecard" class="tab-btn text-xs font-medium px-3 py-1.5 rounded-lg border border-slate-800 text-slate-300 hover:bg-slate-800/70 transition">
+        Crash Scorecard
+      </button>
+      <button onclick="switchTab('ratios')" data-tab="ratios" class="tab-btn text-xs font-medium px-3 py-1.5 rounded-lg border border-slate-800 text-slate-300 hover:bg-slate-800/70 transition">
+        Flow Ratios (Early Warning)
+      </button>
+      <button onclick="switchTab('scanner')" data-tab="scanner" class="tab-btn text-xs font-medium px-3 py-1.5 rounded-lg border border-slate-800 text-slate-300 hover:bg-slate-800/70 transition">
+        Overbought Put Scanner
+      </button>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+
+    <!-- Error / Notice Banner -->
+    <div id="notice-banner" class="hidden rounded-xl border border-amber-500/30 bg-amber-500/10 p-4 text-xs text-amber-200 flex items-start justify-between gap-4">
+      <div id="notice-text"></div>
+      <button onclick="document.getElementById('notice-banner').classList.add('hidden')" class="text-amber-300 hover:text-white font-semibold">✕</button>
+    </div>
+
+    <!-- TAB: OVERVIEW & REGIMES -->
+    <section id="tab-overview" class="tab-panel space-y-6">
+      <!-- KPI Row -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="rounded-xl bg-slate-900/90 border border-slate-800 p-4">
+          <div class="text-xs text-slate-400">Tracked Drawdowns</div>
+          <div class="text-2xl font-bold text-white mt-1 mono" id="kpi-events">--</div>
+          <div class="text-[11px] text-slate-400 mt-1">2000–2026 Event Registry</div>
+        </div>
+        <div class="rounded-xl bg-slate-900/90 border border-slate-800 p-4">
+          <div class="text-xs text-slate-400">Core ETFs Scored</div>
+          <div class="text-2xl font-bold text-sky-400 mt-1 mono" id="kpi-etfs">--</div>
+          <div class="text-[11px] text-slate-400 mt-1">Deflationary vs. Inflation shocks</div>
+        </div>
+        <div class="rounded-xl bg-slate-900/90 border border-slate-800 p-4">
+          <div class="text-xs text-slate-400">Flow Ratios Active</div>
+          <div class="text-2xl font-bold text-emerald-400 mt-1 mono" id="kpi-ratios">--</div>
+          <div class="text-[11px] text-slate-400 mt-1">XLP/XLY, TLT/HYG, GLD/SPY…</div>
+        </div>
+        <div class="rounded-xl bg-slate-900/90 border border-slate-800 p-4">
+          <div class="text-xs text-slate-400">Scanner Candidates</div>
+          <div class="text-2xl font-bold text-rose-400 mt-1 mono" id="kpi-scanner">--</div>
+          <div class="text-[11px] text-slate-400 mt-1">Watchlist for put-spread setups</div>
+        </div>
+      </div>
+
+      <!-- Regime Playbook Cards -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="rounded-xl bg-slate-900/80 border border-sky-500/25 p-5">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-semibold text-sky-300">Deflationary / Growth Shock</h2>
+            <span class="text-[11px] mono px-2 py-0.5 rounded bg-sky-500/15 text-sky-300">2000, 2008, 2011, 2020</span>
+          </div>
+          <p class="text-xs text-slate-300 mt-2 leading-relaxed">
+            Bonds cushion stocks as yields plunge. Money scrambles into <strong>Long-Term US Treasuries (TLT/IEF)</strong>, <strong>Gold (GLD)</strong>, <strong>T-Bills (SHV)</strong>, and the <strong>US Dollar (UUP)</strong>. Defensive equity sectors (XLP, XLV, XLU) fall less than SPY, but still drop in panic phases.
+          </p>
+        </div>
+        <div class="rounded-xl bg-slate-900/80 border border-amber-500/25 p-5">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-semibold text-amber-300">Inflation / Rate Shock</h2>
+            <span class="text-[11px] mono px-2 py-0.5 rounded bg-amber-500/15 text-amber-300">2022–2023 Tightening</span>
+          </div>
+          <p class="text-xs text-slate-300 mt-2 leading-relaxed">
+            Stock-bond correlation turns <strong>positive</strong>—long-duration Treasuries (TLT) crash <em>alongside</em> growth stocks. True winners are <strong>Short T-Bills / Cash (SHV/SGOV)</strong>, <strong>Energy (XLE)</strong>, <strong>Inverse ETFs / Bear Put Spreads</strong>, and high-cash-flow value equities.
+          </p>
+        </div>
+      </div>
+
+      <!-- Event Registry Table -->
+      <div class="rounded-xl bg-slate-900/90 border border-slate-800 overflow-hidden">
+        <div class="px-5 py-3.5 border-b border-slate-800 flex items-center justify-between">
+          <h3 class="text-sm font-semibold text-white">Event Registry (Historical Drawdowns)</h3>
+          <span class="text-[11px] text-slate-400">Live from <code class="text-sky-300">Event_Registry</code> tab</span>
+        </div>
+        <div class="overflow-x-auto" id="events-table-container">
+          <div class="p-6 text-xs text-slate-400">Loading Event_Registry…</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB: CRASH SCORECARD -->
+    <section id="tab-scorecard" class="tab-panel hidden space-y-4">
+      <div class="rounded-xl bg-slate-900/90 border border-slate-800 p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div>
+          <h2 class="text-sm font-semibold text-white">Historical Peak-to-Trough Crash Scorecard</h2>
+          <p class="text-xs text-slate-400 mt-0.5">Positive returns highlight green; deep drawdowns highlight red. Pre-inception dates display neutrally.</p>
+        </div>
+        <input type="text" id="scorecard-search" oninput="renderScorecard()" placeholder="Filter ticker or column…"
+               class="text-xs bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-slate-200 placeholder:text-slate-500 focus:outline-none focus:border-sky-500 w-full sm:w-64" />
+      </div>
+      <div class="rounded-xl bg-slate-900/90 border border-slate-800 overflow-hidden">
+        <div class="overflow-x-auto" id="scorecard-table-container">
+          <div class="p-6 text-xs text-slate-400">Loading Crash_Scorecard…</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB: FLOW RATIOS -->
+    <section id="tab-ratios" class="tab-panel hidden space-y-4">
+      <div class="rounded-xl bg-slate-900/90 border border-slate-800 p-4">
+        <h2 class="text-sm font-semibold text-white">Institutional Flow Ratios (Early Warning Radar)</h2>
+        <p class="text-xs text-slate-400 mt-0.5">Rising <code class="text-sky-300">XLP/XLY</code>, <code class="text-sky-300">TLT/HYG</code>, <code class="text-sky-300">GLD/SPY</code>, and <code class="text-sky-300">XLU/SPY</code> signal defensive rotation out of risk assets.</p>
+      </div>
+      <div class="rounded-xl bg-slate-900/90 border border-slate-800 overflow-hidden">
+        <div class="overflow-x-auto" id="ratios-table-container">
+          <div class="p-6 text-xs text-slate-400">Loading Flow_Ratios…</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB: OVERBOUGHT SCANNER -->
+    <section id="tab-scanner" class="tab-panel hidden space-y-4">
+      <div class="rounded-xl bg-slate-900/90 border border-slate-800 p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div>
+          <h2 class="text-sm font-semibold text-white">Overbought Breakdown &amp; Put-Spread Scanner</h2>
+          <p class="text-xs text-slate-400 mt-0.5">Filter watchlist tickers by exhaustion score, status, or ticker symbol.</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <input type="text" id="scanner-search" oninput="renderScanner()" placeholder="Search ticker (e.g. NVDA)…"
+                 class="text-xs bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-slate-200 placeholder:text-slate-500 focus:outline-none focus:border-sky-500 w-48" />
+        </div>
+      </div>
+      <div class="rounded-xl bg-slate-900/90 border border-slate-800 overflow-hidden">
+        <div class="overflow-x-auto" id="scanner-table-container">
+          <div class="p-6 text-xs text-slate-400">Loading Overbought_Scanner…</div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="max-w-7xl mx-auto px-4 sm:px-6 py-8 text-center text-[11px] text-slate-500">
+    Data powered by Google Sheets (<code class="text-slate-400">GOOGLEFINANCE</code>) published CSV feeds • For research &amp; strategy design, not financial advice.
+  </footer>
+
+  <script>
+    // Published Google Sheets CSV endpoints
+    const FEEDS = {
+      events: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vTF-fE9h8crQuRRusHT9uxxl0Cez0JCzADg2g5KyObZINyepHLKHUZY3VmquCjpqGrfHSNM8JUOMgXP/pub?gid=0&single=true&output=csv',
+      scorecard: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vTF-fE9h8crQuRRusHT9uxxl0Cez0JCzADg2g5KyObZINyepHLKHUZY3VmquCjpqGrfHSNM8JUOMgXP/pub?gid=2&single=true&output=csv',
+      ratios: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vTF-fE9h8crQuRRusHT9uxxl0Cez0JCzADg2g5KyObZINyepHLKHUZY3VmquCjpqGrfHSNM8JUOMgXP/pub?gid=3&single=true&output=csv',
+      scanner: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vTF-fE9h8crQuRRusHT9uxxl0Cez0JCzADg2g5KyObZINyepHLKHUZY3VmquCjpqGrfHSNM8JUOMgXP/pub?gid=4&single=true&output=csv',
+    };
+
+    const STATE = {
+      events: [],
+      scorecard: [],
+      ratios: [],
+      scanner: [],
+    };
+
+    // RFC-4180 aware CSV parser
+    function parseCSV(text) {
+      const rows = [];
+      let currentRow = [];
+      let currentCell = '';
+      let insideQuotes = false;
+
+      for (let i = 0; i < text.length; i++) {
+        const ch = text[i];
+        const next = text[i + 1];
+        if (ch === '"' && insideQuotes && next === '"') {
+          currentCell += '"';
+          i++;
+        } else if (ch === '"') {
+          insideQuotes = !insideQuotes;
+        } else if (ch === ',' && !insideQuotes) {
+          currentRow.push(currentCell.trim());
+          currentCell = '';
+        } else if ((ch === '\n' || ch === '\r') && !insideQuotes) {
+          if (ch === '\r' && next === '\n') i++;
+          currentRow.push(currentCell.trim());
+          if (currentRow.some(cell => cell !== '')) rows.push(currentRow);
+          currentRow = [];
+          currentCell = '';
+        } else {
+          currentCell += ch;
+        }
+      }
+      if (currentCell !== '' || currentRow.length > 0) {
+        currentRow.push(currentCell.trim());
+        if (currentRow.some(cell => cell !== '')) rows.push(currentRow);
+      }
+      return rows;
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function colorCell(val) {
+      const s = String(val ?? '').trim();
+      if (!s) return 'text-slate-400';
+      if (/^N\/A|Pre-Inception|#N\/A|#REF!/i.test(s)) return 'text-slate-500 italic';
+      if (s.includes('%')) {
+        const num = parseFloat(s.replace(/[^0-9.\-]/g, ''));
+        if (!isNaN(num)) {
+          if (num > 0) return 'text-emerald-400 font-medium mono';
+          if (num <= -20) return 'text-rose-400 font-medium mono';
+          if (num < 0) return 'text-amber-300 mono';
+        }
+      }
+      if (/extended|breakdown|risk-off|defensive/i.test(s)) return 'text-rose-300 font-medium';
+      if (/watch|neutral/i.test(s)) return 'text-amber-300 font-medium';
+      return 'text-slate-200';
+    }
+
+    function buildGenericTable(rows, emptyMsg = 'No data found.') {
+      if (!rows || rows.length === 0) {
+        return `<div class="p-6 text-xs text-slate-400">${escapeHtml(emptyMsg)}</div>`;
+      }
+      const header = rows[0];
+      const body = rows.slice(1);
+      let html = `<table class="w-full text-left border-collapse text-xs">`;
+      html += `<thead class="bg-slate-950/70 text-slate-400 uppercase tracking-wider text-[10px]"><tr>`;
+      header.forEach(h => {
+        html += `<th class="px-4 py-3 font-semibold border-b border-slate-800 whitespace-nowrap">${escapeHtml(h)}</th>`;
+      });
+      html += `</tr></thead><tbody class="divide-y divide-slate-800/70">`;
+      body.forEach(r => {
+        html += `<tr class="hover:bg-slate-800/40 transition-colors">`;
+        header.forEach((_, idx) => {
+          const val = r[idx] ?? '';
+          html += `<td class="px-4 py-2.5 whitespace-nowrap ${colorCell(val)}">${escapeHtml(val)}</td>`;
+        });
+        html += `</tr>`;
+      });
+      html += `</tbody></table>`;
+      return html;
+    }
+
+    function renderEvents() {
+      const container = document.getElementById('events-table-container');
+      container.innerHTML = buildGenericTable(STATE.events, 'Event_Registry appears empty.');
+      document.getElementById('kpi-events').textContent = Math.max(0, STATE.events.length - 1);
+    }
+
+    function renderScorecard() {
+      const query = (document.getElementById('scorecard-search')?.value || '').toLowerCase().trim();
+      let rows = STATE.scorecard;
+      if (rows.length > 1 && query) {
+        rows = [rows[0], ...rows.slice(1).filter(r => r.some(c => c.toLowerCase().includes(query)))];
+      }
+      document.getElementById('scorecard-table-container').innerHTML = buildGenericTable(rows, 'No matching rows in Crash_Scorecard.');
+      document.getElementById('kpi-etfs').textContent = Math.max(0, STATE.scorecard.length - 1);
+    }
+
+    function renderRatios() {
+      document.getElementById('ratios-table-container').innerHTML = buildGenericTable(STATE.ratios, 'Flow_Ratios appears empty.');
+      document.getElementById('kpi-ratios').textContent = Math.max(0, STATE.ratios.length - 1);
+    }
+
+    function renderScanner() {
+      const query = (document.getElementById('scanner-search')?.value || '').toLowerCase().trim();
+      let rows = STATE.scanner;
+      if (rows.length > 1 && query) {
+        rows = [rows[0], ...rows.slice(1).filter(r => r.some(c => c.toLowerCase().includes(query)))];
+      }
+      document.getElementById('scanner-table-container').innerHTML = buildGenericTable(rows, 'No matching rows in Overbought_Scanner.');
+      document.getElementById('kpi-scanner').textContent = Math.max(0, STATE.scanner.length - 1);
+    }
+
+    function switchTab(name) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById(`tab-${name}`)?.classList.remove('hidden');
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        const active = btn.dataset.tab === name;
+        btn.classList.toggle('tab-active', active);
+        btn.classList.toggle('text-slate-300', !active);
+        btn.classList.toggle('border-slate-800', !active);
+      });
+    }
+
+    function showNotice(html) {
+      const banner = document.getElementById('notice-banner');
+      document.getElementById('notice-text').innerHTML = html;
+      banner.classList.remove('hidden');
+    }
+
+    async function loadAllData() {
+      const icon = document.getElementById('refresh-icon');
+      const dot = document.getElementById('status-dot');
+      icon.classList.add('animate-spin');
+      dot.className = 'inline-flex h-2.5 w-2.5 rounded-full bg-amber-400 animate-pulse';
+
+      const errors = [];
+      await Promise.all(Object.entries(FEEDS).map(async ([key, url]) => {
+        try {
+          const res = await fetch(url, { cache: 'no-store' });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const text = await res.text();
+          STATE[key] = parseCSV(text);
+        } catch (err) {
+          errors.push(`${key} (${err.message})`);
+        }
+      }));
+
+      renderEvents();
+      renderScorecard();
+      renderRatios();
+      renderScanner();
+
+      icon.classList.remove('animate-spin');
+      const now = new Date().toLocaleTimeString();
+      if (errors.length === 0) {
+        dot.className = 'inline-flex h-2.5 w-2.5 rounded-full bg-emerald-400 shadow-[0_0_10px_rgba(52,211,153,0.7)]';
+        document.getElementById('last-updated').textContent = `Live Google Sheets connected • Last synced at ${now}`;
+      } else {
+        dot.className = 'inline-flex h-2.5 w-2.5 rounded-full bg-rose-400';
+        document.getElementById('last-updated').textContent = `Partial sync at ${now} (${errors.length} feed error${errors.length > 1 ? 's' : ''})`;
+        showNotice(`<strong>Could not fetch:</strong> ${escapeHtml(errors.join(', '))}. If you opened this file directly via <code>file://</code>, browsers may block cross-origin CSV requests—serve it locally with <code>python3 -m http.server</code> or deploy via GitHub Pages.`);
+      }
+    }
+
+    loadAllData();
+  </script>
+</body>
+</html>
