@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Crash Flow & Bear Market Intelligence (2000–2026)</title>
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --surface: #121826;
+      --surface-2: #182032;
+      --border: #253047;
+      --text: #e6edf7;
+      --muted: #93a4be;
+      --accent: #38bdf8;
+      --green: #10b981;
+      --green-bg: rgba(16, 185, 129, 0.14);
+      --red: #f43f5e;
+      --red-bg: rgba(244, 63, 94, 0.14);
+      --amber: #f59e0b;
+      --amber-bg: rgba(245, 158, 11, 0.14);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      padding: 20px;
+    }
+
+    .container { max-width: 1440px; margin: 0 auto; }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 20px;
+    }
+
+    .brand h1 { font-size: 1.45rem; font-weight: 700; letter-spacing: -0.02em; }
+    .brand p { color: var(--muted); font-size: 0.88rem; margin-top: 2px; }
+
+    .header-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .status-pill {
+      font-size: 0.78rem;
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+    }
+    .status-pill.live { color: var(--green); border-color: rgba(16,185,129,0.4); background: var(--green-bg); }
+    .status-pill.error { color: var(--amber); border-color: rgba(245,158,11,0.4); background: var(--amber-bg); }
+
+    button {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 7px 14px;
+      border-radius: 8px;
+      font-size: 0.84rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: 0.15s ease;
+    }
+    button:hover { border-color: var(--accent); background: #1f2a42; }
+    button.primary { background: rgba(56,189,248,0.16); border-color: var(--accent); color: var(--accent); }
+
+    .banner {
+      display: none;
+      background: var(--amber-bg);
+      border: 1px solid rgba(245,158,11,0.4);
+      color: #fde68a;
+      padding: 12px 16px;
+      border-radius: 10px;
+      font-size: 0.86rem;
+      margin-bottom: 18px;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+    .tab-btn {
+      padding: 9px 16px;
+      border-radius: 9px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .tab-btn.active {
+      background: var(--surface-2);
+      color: var(--text);
+      border-color: var(--accent);
+    }
+
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    .grid-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+    }
+    .card h3 { font-size: 0.82rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 6px; }
+    .card .value { font-size: 1.5rem; font-weight: 700; margin-bottom: 4px; }
+    .card .meta { font-size: 0.82rem; color: var(--muted); }
+
+    .controls {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+    input[type="text"], select {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 0.86rem;
+      outline: none;
+    }
+    input[type="text"]:focus, select:focus { border-color: var(--accent); }
+
+    .table-wrap {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow-x: auto;
+      max-width: 100%;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.84rem;
+      min-width: 0;
+      table-layout: auto;
+    }
+    th, td {
+      padding: 9px 10px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      white-space: normal;
+      word-break: break-word;
+      vertical-align: top;
+    }
+    th {
+      background: var(--surface-2);
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      position: sticky;
+      top: 0;
+    }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: rgba(255,255,255,0.02); }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .badge.green { background: var(--green-bg); color: var(--green); }
+    .badge.red { background: var(--red-bg); color: var(--red); }
+    .badge.amber { background: var(--amber-bg); color: var(--amber); }
+    .badge.neutral { background: rgba(147,164,190,0.14); color: var(--muted); }
+
+    .checklist {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 18px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+    }
+    .checklist-item h4 { font-size: 0.9rem; color: var(--accent); margin-bottom: 4px; }
+    .checklist-item p { font-size: 0.83rem; color: var(--muted); }
+
+    footer {
+      margin-top: 28px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.78rem;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <h1>Crash Flow &amp; Bear Market Intelligence</h1>
+        <p>2000–2026 Historical Drawdown Scorecard • Institutional Flow Radar • Put-Setup Scanner</p>
+      </div>
+      <div class="header-actions">
+        <span id="syncStatus" class="status-pill">Ready to sync</span>
+        <button id="refreshBtn" class="primary">↻ Refresh Live Data</button>
+      </div>
+    </header>
+
+    <div id="corsBanner" class="banner"></div>
+
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="flow">1. Flow Radar</button>
+      <button class="tab-btn" data-tab="scorecard">2. Crash Scorecard</button>
+      <button class="tab-btn" data-tab="events">3. Event Registry</button>
+      <button class="tab-btn" data-tab="scanner">4. Overbought Put Scanner</button>
+    </div>
+
+    <!-- TAB 1: FLOW RADAR -->
+    <section id="tab-flow" class="panel active">
+      <div id="flowCards" class="grid-cards"></div>
+      <div class="table-wrap">
+        <table id="flowTable"></table>
+      </div>
+    </section>
+
+    <!-- TAB 2: CRASH SCORECARD -->
+    <section id="tab-scorecard" class="panel">
+      <div class="controls">
+        <label for="regimeFilter" style="font-size:0.84rem;color:var(--muted);">Filter Regime:</label>
+        <select id="regimeFilter">
+          <option value="ALL">All Regimes (2000–2026)</option>
+          <option value="DEFLATION">Deflationary / Growth Shocks</option>
+          <option value="INFLATION">Inflation / Rate Shocks</option>
+        </select>
+      </div>
+      <div class="table-wrap">
+        <table id="scorecardTable"></table>
+      </div>
+    </section>
+
+    <!-- TAB 3: EVENT REGISTRY -->
+    <section id="tab-events" class="panel">
+      <div class="table-wrap">
+        <table id="eventsTable"></table>
+      </div>
+    </section>
+
+    <!-- TAB 4: OVERBOUGHT SCANNER -->
+    <section id="tab-scanner" class="panel">
+      <div class="checklist">
+        <div class="checklist-item">
+          <h4>1. Exhaustion Check</h4>
+          <p>Look for tickers stretched near 52W highs or well above their 200D/50W reference with momentum divergence.</p>
+        </div>
+        <div class="checklist-item">
+          <h4>2. Structural Breakdown</h4>
+          <p>Avoid catching falling knives early—confirm loss of 20-EMA/50-SMA on heavier volume or relative weakness vs. SPY/QQQ.</p>
+        </div>
+        <div class="checklist-item">
+          <h4>3. IVR &amp; Spread Selection</h4>
+          <p>When IV Rank is elevated, prefer 60–120 DTE Bear Put Spreads over short-dated outright puts to reduce theta and IV-crush drag.</p>
+        </div>
+      </div>
+
+      <div class="controls">
+        <input type="text" id="scannerSearch" placeholder="Search ticker or notes..." />
+        <select id="scannerStatus">
+          <option value="ALL">All Flags</option>
+          <option value="Extended">Extended</option>
+          <option value="Watch">Watch</option>
+          <option value="Breakdown">Breakdown</option>
+        </select>
+      </div>
+      <div class="table-wrap">
+        <table id="scannerTable"></table>
+      </div>
+    </section>
+
+    <footer>
+      <span>Data Source: Published Google Sheets CSV Feeds (Event_Registry, Crash_Scorecard, Flow_Ratios, Overbought_Scanner)</span>
+      <span id="lastUpdated">Last synced: —</span>
+    </footer>
+  </div>
+
+  <script>
+    const FEEDS = {
+      events: "https://docs.google.com/spreadsheets/d/e/2PACX-1vTF-fE9h8crQuRRusHT9uxxl0Cez0JCzADg2g5KyObZINyepHLKHUZY3VmquCjpqGrfHSNM8JUOMgXP/pub?gid=0&single=true&output=csv",
+      scorecard: "https://docs.google.com/spreadsheets/d/e/2PACX-1vTF-fE9h8crQuRRusHT9uxxl0Cez0JCzADg2g5KyObZINyepHLKHUZY3VmquCjpqGrfHSNM8JUOMgXP/pub?gid=2&single=true&output=csv",
+      flow: "https://docs.google.com/spreadsheets/d/e/2PACX-1vTF-fE9h8crQuRRusHT9uxxl0Cez0JCzADg2g5KyObZINyepHLKHUZY3VmquCjpqGrfHSNM8JUOMgXP/pub?gid=3&single=true&output=csv",
+      scanner: "https://docs.google.com/spreadsheets/d/e/2PACX-1vTF-fE9h8crQuRRusHT9uxxl0Cez0JCzADg2g5KyObZINyepHLKHUZY3VmquCjpqGrfHSNM8JUOMgXP/pub?gid=4&single=true&output=csv"
+    };
+
+    const state = { events: [], scorecard: [], flow: [], scanner: [] };
+
+    function parseCSV(text) {
+      const rows = [];
+      let row = [], cell = "", inQuotes = false;
+      for (let i = 0; i < text.length; i++) {
+        const ch = text[i], next = text[i + 1];
+        if (inQuotes) {
+          if (ch === '"' && next === '"') { cell += '"'; i++; }
+          else if (ch === '"') { inQuotes = false; }
+          else { cell += ch; }
+        } else {
+          if (ch === '"') { inQuotes = true; }
+          else if (ch === ',') { row.push(cell.trim()); cell = ""; }
+          else if (ch === '\n' || (ch === '\r' && next === '\n')) {
+            if (ch === '\r') i++;
+            row.push(cell.trim());
+            if (row.some(c => c !== "")) rows.push(row);
+            row = []; cell = "";
+          } else { cell += ch; }
+        }
+      }
+      if (cell.length > 0 || row.length > 0) {
+        row.push(cell.trim());
+        if (row.some(c => c !== "")) rows.push(row);
+      }
+      return rows;
+    }
+
+    function extractTable(rows, expectedKeywords = []) {
+      let headerIdx = 0;
+      if (expectedKeywords.length) {
+        const found = rows.findIndex(r =>
+          expectedKeywords.some(k => r.join(" ").toLowerCase().includes(k.toLowerCase()))
+        );
+        if (found !== -1) headerIdx = found;
+      }
+      const headers = rows[headerIdx] || [];
+      const dataRows = rows.slice(headerIdx + 1);
+      return { headers, dataRows };
+    }
+
+    function filterBannerRows(rows) {
+      return rows.filter(r => {
+        const nonEmpty = r.filter(Boolean);
+        if (nonEmpty.length === 1 && nonEmpty[0].length > 36) return false;
+        const joined = r.join(" ").toLowerCase();
+        if (joined.includes("institutional put-entry checklist")) return false;
+        if (joined.includes("overbought & put-setup scanner")) return false;
+        return true;
+      });
+    }
+
+    function getActiveCols(headers, rows) {
+      const maxLen = Math.max(headers.length, ...rows.map(r => r.length));
+      const cols = [];
+      for (let idx = 0; idx < maxLen; idx++) {
+        const h = (headers[idx] || "").trim();
+        const hasData = rows.some(r => (r[idx] || "").trim() !== "");
+        if (h || hasData) cols.push({ h: h || "—", idx });
+      }
+      return cols;
+    }
+
+    function colorForPercent(val) {
+      const num = parseFloat(String(val).replace(/[^0-9.\-]/g, ""));
+      if (isNaN(num)) return "";
+      if (num > 0) return `class="badge green"`;
+      if (num < 0) return `class="badge red"`;
+      return `class="badge neutral"`;
+    }
+
+    function renderFlow() {
+      const { headers, dataRows } = extractTable(state.flow, ["Ratio", "Signal", "Latest"]);
+      const cleanRows = filterBannerRows(dataRows);
+      const cardsEl = document.getElementById("flowCards");
+      const tableEl = document.getElementById("flowTable");
+      cardsEl.innerHTML = "";
+
+      cleanRows.slice(0, 6).forEach(r => {
+        if (!r[0]) return;
+        const ratio = r[0] || "—";
+        const latest = r[1] || r[2] || "—";
+        const chg = r.find(c => String(c).includes("%")) || "";
+        const signal = r.find(c => /risk|rising|falling|defensive|safe/i.test(c)) || "Monitor";
+        const badgeCls = /rising|risk-off|defensive/i.test(signal) ? "amber" : "green";
+        cardsEl.innerHTML += `
+          <div class="card">
+            <h3>${ratio}</h3>
+            <div class="value">${latest}</div>
+            <div class="meta">${chg ? `4W Change: <strong>${chg}</strong> • ` : ""}<span class="badge ${badgeCls}">${signal}</span></div>
+          </div>`;
+      });
+
+      renderCleanTable(tableEl, headers, cleanRows, (cell) => {
+        if (String(cell).includes("%")) return `<span ${colorForPercent(cell)}>${cell}</span>`;
+        return cell;
+      });
+    }
+
+    function renderScorecard() {
+      const { headers, dataRows } = extractTable(state.scorecard, ["Event", "SPY", "QQQ"]);
+      const filter = document.getElementById("regimeFilter").value;
+      const cleanRows = filterBannerRows(dataRows).filter(r => {
+        if (filter === "ALL") return true;
+        const text = r.join(" ").toLowerCase();
+        if (filter === "INFLATION") return text.includes("2022") || text.includes("inflation") || text.includes("rate");
+        if (filter === "DEFLATION") return !text.includes("2022") && !text.includes("inflation");
+        return true;
+      });
+
+      renderCleanTable(document.getElementById("scorecardTable"), headers, cleanRows, (cell, i) => {
+        if (i === 0) return `<strong>${cell}</strong>`;
+        if (String(cell).includes("%")) return `<span ${colorForPercent(cell)}>${cell}</span>`;
+        if (/N\/A/i.test(cell)) return `<span class="badge neutral">${cell}</span>`;
+        return cell;
+      });
+    }
+
+    function renderEvents() {
+      const { headers, dataRows } = extractTable(state.events, ["Event", "Peak", "Trough"]);
+      const cleanRows = filterBannerRows(dataRows);
+      renderCleanTable(document.getElementById("eventsTable"), headers, cleanRows, (cell, i) => {
+        if (i === 0) return `<strong>${cell}</strong>`;
+        if (String(cell).includes("%")) return `<span ${colorForPercent(cell)}>${cell}</span>`;
+        return cell;
+      });
+    }
+
+    function renderScanner() {
+      const { headers, dataRows } = extractTable(state.scanner, ["Ticker", "Exchange", "52W"]);
+      const q = document.getElementById("scannerSearch").value.toLowerCase();
+      const status = document.getElementById("scannerStatus").value;
+
+      const cleanRows = filterBannerRows(dataRows).filter(r => {
+        const line = r.join(" ").toLowerCase();
+        const matchQ = !q || line.includes(q);
+        const matchS = status === "ALL" || line.includes(status.toLowerCase());
+        return matchQ && matchS;
+      });
+
+      renderCleanTable(document.getElementById("scannerTable"), headers, cleanRows, (cell) => {
+        if (/^extended$/i.test(cell)) return `<span class="badge amber">${cell}</span>`;
+        if (/^breakdown$/i.test(cell)) return `<span class="badge red">${cell}</span>`;
+        if (/^watch$/i.test(cell)) return `<span class="badge green">${cell}</span>`;
+        return cell;
+      });
+    }
+
+    function renderCleanTable(tableEl, headers, rows, formatter) {
+      const activeCols = getActiveCols(headers, rows);
+      if (!activeCols.length || !rows.length) {
+        tableEl.innerHTML = `<tr><td style="color:var(--muted);">No data loaded yet.</td></tr>`;
+        return;
+      }
+      const thead = `<thead><tr>${activeCols.map(c => `<th>${c.h}</th>`).join("")}</tr></thead>`;
+      const tbody = `<tbody>${rows.map(r => `<tr>${activeCols.map((c, pos) => {
+        const val = r[c.idx] ?? "";
+        return `<td>${formatter ? formatter(val, pos, c.h) : val}</td>`;
+      }).join("")}</tr>`).join("")}</tbody>`;
+      tableEl.innerHTML = thead + tbody;
+    }
+
+    async function loadAllFeeds() {
+      const pill = document.getElementById("syncStatus");
+      const banner = document.getElementById("corsBanner");
+      pill.textContent = "Syncing...";
+      pill.className = "status-pill";
+      banner.style.display = "none";
+
+      try {
+        const keys = Object.keys(FEEDS);
+        const results = await Promise.all(
+          keys.map(async k => {
+            const res = await fetch(FEEDS[k] + "&t=" + Date.now());
+            if (!res.ok) throw new Error(`HTTP ${res.status} on ${k}`);
+            const text = await res.text();
+            return [k, parseCSV(text)];
+          })
+        );
+        results.forEach(([k, rows]) => { state[k] = rows; });
+        renderFlow();
+        renderScorecard();
+        renderEvents();
+        renderScanner();
+        pill.textContent = "Live • Google Sheets";
+        pill.className = "status-pill live";
+        document.getElementById("lastUpdated").textContent = "Last synced: " + new Date().toLocaleString();
+      } catch (err) {
+        pill.textContent = "Sync Error";
+        pill.className = "status-pill error";
+        banner.style.display = "block";
+        banner.innerHTML = `<strong>Could not fetch live CSV feeds directly:</strong> ${err.message}. If you opened this file via <code>file://</code>, browsers may block cross-origin fetches—host it on <strong>GitHub Pages</strong> or run a quick local server (<code>python3 -m http.server</code>) and click Refresh.`;
+      }
+    }
+
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById("tab-" + btn.dataset.tab).classList.add("active");
+      });
+    });
+
+    document.getElementById("refreshBtn").addEventListener("click", loadAllFeeds);
+    document.getElementById("regimeFilter").addEventListener("change", renderScorecard);
+    document.getElementById("scannerSearch").addEventListener("input", renderScanner);
+    document.getElementById("scannerStatus").addEventListener("change", renderScanner);
+
+    loadAllFeeds();
+  </script>
+</body>
+</html>
